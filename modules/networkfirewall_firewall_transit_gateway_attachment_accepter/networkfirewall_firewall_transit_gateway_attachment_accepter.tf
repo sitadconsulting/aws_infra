@@ -1,0 +1,3 @@
+resource "aws_networkfirewall_firewall_transit_gateway_attachment_accepter" "networkfirewall_firewall_transit_gateway_attachment_accepter" {
+  transit_gateway_attachment_id = var.networkfirewall_firewall_transit_gateway_attachment_accepter_transit_gateway_attachment_id
+}
