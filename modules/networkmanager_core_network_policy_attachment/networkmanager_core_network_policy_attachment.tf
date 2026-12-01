@@ -1,0 +1,4 @@
+resource "aws_networkmanager_core_network_policy_attachment" "networkmanager_core_network_policy_attachment" {
+  core_network_id = var.networkmanager_core_network_policy_attachment_core_network_id
+  policy_document = var.networkmanager_core_network_policy_attachment_policy_document
+}
