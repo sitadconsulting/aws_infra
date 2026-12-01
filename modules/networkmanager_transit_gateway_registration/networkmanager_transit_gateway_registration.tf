@@ -1,0 +1,4 @@
+resource "aws_networkmanager_transit_gateway_registration" "networkmanager_transit_gateway_registration" {
+  global_network_id   = var.networkmanager_transit_gateway_registration_global_network_id
+  transit_gateway_arn = var.networkmanager_transit_gateway_registration_transit_gateway_arn
+}
