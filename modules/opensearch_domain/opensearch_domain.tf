@@ -3,14 +3,48 @@ resource "aws_opensearch_domain" "opensearch_domain" {
   advanced_options = var.opensearch_domain_advanced_options
   domain_name      = var.opensearch_domain_domain_name
   engine_version   = var.opensearch_domain_engine_version
+  ip_address_type  = var.opensearch_domain_ip_address_type
   tags             = var.opensearch_domain_tags
   
+  dynamic "aiml_options" {
+    for_each = var.opensearch_domain_aiml_options
+      content {
+        dynamic "natural_language_query_generation_options" {
+          for_each = aiml_options.value.natural_language_query_generation_options
+            content {
+              desired_state = natural_language_query_generation_options.value["desired_state"]
+            }
+        }
+        dynamic "s3_vectors_engine" {
+          for_each = aiml_options.value.s3_vectors_engine
+            content {
+              enabled = s3_vectors_engine.value["enabled"]
+            }
+        }
+        dynamic "serverless_vector_acceleration" {
+          for_each = aiml_options.value.serverless_vector_acceleration
+            content {
+              enabled = serverless_vector_acceleration.value["enabled"]
+            }
+        }
+      }
+  }
   dynamic "advanced_security_options" {
     for_each = var.opensearch_domain_advanced_security_options
       content {
         anonymous_auth_enabled         = advanced_security_options.value["anonymous_auth_enabled"]
         enabled                        = advanced_security_options.value["enabled"]
         internal_user_database_enabled = advanced_security_options.value["internal_user_database_enabled"]  
+        dynamic "jwt_options" {
+          for_each = advanced_security_options.value.jwt_options
+            content {
+              enabled     = jwt_options.value["enabled"]
+              jwks_url    = jwt_options.value["jwks_url"]
+              public_key  = jwt_options.value["public_key"]
+              roles_key   = jwt_options.value["roles_key"]
+              subject_key = jwt_options.value["subject_key"]
+            }
+        }
         dynamic "master_user_options" {
           for_each = advanced_security_options.value.master_user_options
             content {
@@ -26,11 +60,12 @@ resource "aws_opensearch_domain" "opensearch_domain" {
       content {
         desired_state        = auto_tune_options.value["desired_state"]
         rollback_on_disable  = auto_tune_options.value["rollback_on_disable"]
+        use_off_peak_window  = auto_tune_options.value["use_off_peak_window"]
         dynamic "maintenance_schedule" {
           for_each = auto_tune_options.value.maintenance_schedule
             content {
               cron_expression_for_recurrence = maintenance_schedule.value["cron_expression_for_recurrence"]
-              start_at                       =  maintenance_schedule.value["start_at"]
+              start_at                       = maintenance_schedule.value["start_at"]
               dynamic "duration" {
                 for_each = maintenance_schedule.value.duration
                   content {
@@ -45,19 +80,40 @@ resource "aws_opensearch_domain" "opensearch_domain" {
   dynamic "cluster_config" {
     for_each = var.opensearch_domain_cluster_config
       content {
-        dedicated_master_count   = cluster_config.value["dedicated_master_count"]
-        dedicated_master_enabled = cluster_config.value["dedicated_master_enabled"]
-        dedicated_master_type    = cluster_config.value["dedicated_master_type"]
-        instance_count           = cluster_config.value["instance_count"]
-        instance_type            = cluster_config.value["instance_type"]
-        warm_count               = cluster_config.value["warm_count"]
-        warm_enabled             = cluster_config.value["warm_enabled"]
-        warm_type                = cluster_config.value["warm_type"]
-        zone_awareness_enabled   = cluster_config.value["zone_awareness_enabled"]
+        dedicated_master_count        = cluster_config.value["dedicated_master_count"]
+        dedicated_master_enabled      = cluster_config.value["dedicated_master_enabled"]
+        dedicated_master_type         = cluster_config.value["dedicated_master_type"]
+        instance_count                = cluster_config.value["instance_count"]
+        instance_type                 = cluster_config.value["instance_type"]
+        multi_az_with_standby_enabled = cluster_config.value["multi_az_with_standby_enabled"]
+        warm_count                    = cluster_config.value["warm_count"]
+        warm_enabled                  = cluster_config.value["warm_enabled"]
+        warm_type                     = cluster_config.value["warm_type"]
+        zone_awareness_enabled        = cluster_config.value["zone_awareness_enabled"]
         dynamic "cold_storage_options" {
           for_each = cluster_config.value.cold_storage_options 
             content {
               enabled = cold_storage_options.value["enabled"]
+            }
+        }
+        dynamic "node_options" {
+          for_each = cluster_config.value.node_options
+            content {
+              node_type = node_options.value["node_type"]
+              dynamic "node_config" {
+                for_each = node_options.value.node_config
+                  content {
+                    count   = node_config.value["count"]
+                    enabled = node_config.value["enabled"]
+                    type    = node_config.value["type"]
+                  }
+              }
+            }
+        }
+        dynamic "zone_awareness_config" {
+          for_each = cluster_config.value.zone_awareness_config
+            content {
+              availability_zone_count = zone_awareness_config.value["availability_zone_count"]
             }
         }
       }
@@ -69,6 +125,12 @@ resource "aws_opensearch_domain" "opensearch_domain" {
         identity_pool_id = cognito_options.value["identity_pool_id"]
         role_arn         = cognito_options.value["role_arn"]
         user_pool_id     = cognito_options.value["user_pool_id"]
+      }
+  }
+  dynamic "deployment_strategy_options" {
+    for_each = var.opensearch_domain_deployment_strategy_options
+      content {
+        deployment_strategy = deployment_strategy_options.value["deployment_strategy"]
       }
   }
   dynamic "domain_endpoint_options" {
@@ -96,6 +158,15 @@ resource "aws_opensearch_domain" "opensearch_domain" {
       content {
         enabled    = encrypt_at_rest.value["enabled"]
         kms_key_id =  encrypt_at_rest.value["kms_key_id"]
+      }
+  }
+  dynamic "identity_center_options" {
+    for_each = var.opensearch_domain_identity_center_options
+      content {
+        enabled_api_access           = identity_center_options.value["enabled_api_access"]
+        identity_center_instance_arn = identity_center_options.value["identity_center_instance_arn"]
+        roles_key                    = identity_center_options.value["roles_key"]
+        subject_key                  = identity_center_options.value["subject_key"]
       }
   }
   dynamic "log_publishing_options" {
@@ -134,6 +205,12 @@ resource "aws_opensearch_domain" "opensearch_domain" {
     for_each = var.opensearch_domain_snapshot_options
       content {
         automated_snapshot_start_hour = snapshot_options.value["automated_snapshot_start_hour"]
+      }
+  }
+  dynamic "software_update_options" {
+    for_each = var.opensearch_domain_software_update_options
+      content {
+        auto_software_update_enabled = software_update_options.value["auto_software_update_enabled"]
       }
   }
   dynamic "vpc_options" {
