@@ -1,11 +1,11 @@
 variable "opensearch_domain_saml_options_domain_name" {
-  description = "Name of the domain"
+  description = "(Required) Name of the domain"
   type        = string
 }
 variable "opensearch_domain_saml_options_saml_options" {
-  description = "SAML authentication options for an AWS OpenSearch Domain"
+  description = "(Optional) SAML authentication options for an AWS OpenSearch Domain"
   type        = list(object({
-    enabled                 = optional(bool)
+    enabled                 = bool
     master_backend_role     = optional(string)
     master_user_name        = optional(string)
     roles_key               = optional(string)
