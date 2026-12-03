@@ -1,8 +1,8 @@
 resource "aws_opensearch_package" "opensearch_package" {
   engine_version      = var.opensearch_package_engine_version
+  package_description = var.opensearch_package_package_description
   package_name        = var.opensearch_package_package_name
   package_type        = var.opensearch_package_package_type
-  package_description = var.opensearch_package_package_description
 
   dynamic "package_source" {
     for_each = var.opensearch_package_package_source
