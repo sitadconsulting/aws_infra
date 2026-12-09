@@ -1,0 +1,3 @@
+resource "aws_costoptimizationhub_enrollment_status" "costoptimizationhub_enrollment_status" {
+  include_member_accounts = var.costoptimizationhub_enrollment_status_include_member_accounts
+}
